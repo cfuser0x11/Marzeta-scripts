@@ -58,7 +58,7 @@ DATA_MAIN_DIR="/var/lib/$APP_NAME"
 COMPOSE_FILE="$APP_DIR/docker-compose.yml"
 LAST_XRAY_CORES=5
 CERT_FILE="$DATA_DIR/cert.pem"
-FETCH_REPO="Gozargah/Marzban-scripts"
+FETCH_REPO="cfuser0x11/Marzeta-scripts"
 SCRIPT_URL="https://github.com/$FETCH_REPO/raw/master/marzban-node.sh"
 
 colorized_echo() {
@@ -303,7 +303,7 @@ install_marzban_node() {
 services:
   marzban-node:
     container_name: $APP_NAME
-    image: gozargah/marzban-node:latest
+    build: https://github.com/cfuser0x11/marzeta-node.git
     restart: always
     network_mode: host
     environment:
@@ -386,7 +386,7 @@ update_marzban_node_script() {
 }
 
 update_marzban_node() {
-    $COMPOSE -f $COMPOSE_FILE -p "$APP_NAME" pull
+    $COMPOSE -f $COMPOSE_FILE -p "$APP_NAME" build --pull
 }
 
 is_marzban_node_installed() {

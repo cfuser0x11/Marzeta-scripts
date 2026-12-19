@@ -123,7 +123,7 @@ detect_compose() {
 }
 
 install_marzban_script() {
-    FETCH_REPO="Gozargah/Marzban-scripts"
+    FETCH_REPO="cfuser0x11/Marzeta-scripts"
     SCRIPT_URL="https://github.com/$FETCH_REPO/raw/master/marzban.sh"
     colorized_echo blue "Installing marzban script"
     curl -sSL $SCRIPT_URL | install -m 755 /dev/stdin /usr/local/bin/marzban
@@ -710,7 +710,7 @@ install_marzban() {
     local marzban_version=$1
     local database_type=$2
     # Fetch releases
-    FILES_URL_PREFIX="https://raw.githubusercontent.com/Gozargah/Marzban/master"
+    FILES_URL_PREFIX="https://raw.githubusercontent.com/cfuser0x11/marzeta/marzeta"
     
     mkdir -p "$DATA_DIR"
     mkdir -p "$APP_DIR"
@@ -723,7 +723,7 @@ install_marzban() {
         cat > "$docker_file_path" <<EOF
 services:
   marzban:
-    image: gozargah/marzban:${marzban_version}
+    build: https://github.com/cfuser0x11/marzeta.git#marzeta
     restart: always
     env_file: .env
     network_mode: host
@@ -814,7 +814,7 @@ EOF
         cat > "$docker_file_path" <<EOF
 services:
   marzban:
-    image: gozargah/marzban:${marzban_version}
+    build: https://github.com/cfuser0x11/marzeta.git#marzeta
     restart: always
     env_file: .env
     network_mode: host
@@ -908,12 +908,7 @@ EOF
         colorized_echo blue "Fetching compose file"
         curl -sL "$FILES_URL_PREFIX/docker-compose.yml" -o "$docker_file_path"
 
-        # Install requested version
-        if [ "$marzban_version" == "latest" ]; then
-            yq -i '.services.marzban.image = "gozargah/marzban:latest"' "$docker_file_path"
-        else
-            yq -i ".services.marzban.image = \"gozargah/marzban:${marzban_version}\"" "$docker_file_path"
-        fi
+        yq -i 'del(.services.marzban.image) | .services.marzban.build = "https://github.com/cfuser0x11/marzeta.git#marzeta"' "$docker_file_path"
         echo "Installing $marzban_version version"
         colorized_echo green "File saved in $APP_DIR/docker-compose.yml"
 
@@ -1072,7 +1067,7 @@ install_command() {
     # Function to check if a version exists in the GitHub releases
     check_version_exists() {
         local version=$1
-        repo_url="https://api.github.com/repos/Gozargah/Marzban/releases"
+        repo_url="https://api.github.com/repos/cfuser0x11/marzeta/releases"
         if [ "$version" == "latest" ] || [ "$version" == "dev" ]; then
             return 0
         fi
@@ -1472,7 +1467,7 @@ update_command() {
 }
 
 update_marzban_script() {
-    FETCH_REPO="Gozargah/Marzban-scripts"
+    FETCH_REPO="cfuser0x11/Marzeta-scripts"
     SCRIPT_URL="https://github.com/$FETCH_REPO/raw/master/marzban.sh"
     colorized_echo blue "Updating marzban script"
     curl -sSL $SCRIPT_URL | install -m 755 /dev/stdin /usr/local/bin/marzban
@@ -1481,6 +1476,7 @@ update_marzban_script() {
 
 update_marzban() {
     $COMPOSE -f $COMPOSE_FILE -p "$APP_NAME" pull
+    $COMPOSE -f $COMPOSE_FILE -p "$APP_NAME" build --pull
 }
 
 check_editor() {
